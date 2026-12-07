@@ -250,6 +250,20 @@ jobs:
           print(f"{len(files)} files pass the directory file policy.")
           PY
 
+  claude-plugin-validate:
+    name: Claude plugin validate (directory profile)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Claude Code CLI
+        # Installed into the runner only; the plugin itself carries no package config.
+        run: npm install -g @anthropic-ai/claude-code@2.1.334
+      - name: Run the plugin directory's checks
+        run: claude plugin validate --profile directory --strict .
+
   secret-scan:
     name: Secret scan (skill examples)
     runs-on: ubuntu-latest
