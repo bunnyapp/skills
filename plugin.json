@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bunny-plugin",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Bunny for AI agents — operate a live Bunny billing account through MCP tools: customers, subscriptions, quotes, invoices, revenue and pricing",
   "author": { "name": "Bunny", "url": "https://bunny.com" },
   "homepage": "https://docs.bunny.com/developer",

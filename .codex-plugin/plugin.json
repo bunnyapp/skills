@@ -1,6 +1,6 @@
 {
   "name": "bunny-plugin",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Bunny for OpenAI agents — operate a live Bunny billing account through MCP tools: customers, subscriptions, quotes, invoices, revenue and pricing",
   "author": { "name": "Bunny" },
   "homepage": "https://docs.bunny.com/developer",

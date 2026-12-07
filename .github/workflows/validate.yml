@@ -215,6 +215,41 @@ jobs:
           print("Agent Plugins 1.0.0 conformance OK.")
           PY
 
+  directory-files:
+    name: Claude plugin directory file policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Allow only the file types and names the directory accepts
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys, pathlib
+          # The Claude plugin directory refuses, from unverified organisations,
+          # agent-instruction files and anything that isn't Markdown, text,
+          # JSON, YAML or a PNG/JPEG/GIF/WebP/ICO image.
+          ALLOWED_SUFFIXES = {".md", ".txt", ".json", ".yml", ".yaml",
+                              ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
+          ALLOWED_PLAIN = {"LICENSE", "CODEOWNERS", ".gitignore"}
+          INSTRUCTION_FILES = {"agents.md", "claude.md", "claude.local.md"}
+          PACKAGE_CONFIG = {"package.json", "package-lock.json", "yarn.lock",
+                            "pnpm-lock.yaml", "pyproject.toml", "requirements.txt"}
+          errors = []
+          files = subprocess.run(["git", "ls-files"], capture_output=True,
+                                 text=True, check=True).stdout.split()
+          for f in files:
+              p = pathlib.PurePosixPath(f)
+              if p.name.lower() in INSTRUCTION_FILES or ".claude/rules/" in f"{f}/":
+                  errors.append(f"{f}: agent-instruction file — put guidance in CONTRIBUTING.md or a skill")
+              elif p.name in PACKAGE_CONFIG:
+                  errors.append(f"{f}: package-manager config is refused by the directory")
+              elif p.suffix.lower() not in ALLOWED_SUFFIXES and p.name not in ALLOWED_PLAIN:
+                  errors.append(f"{f}: file type not accepted by the directory")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"{len(files)} files pass the directory file policy.")
+          PY
+
   secret-scan:
     name: Secret scan (skill examples)
     runs-on: ubuntu-latest
@@ -229,7 +264,7 @@ jobs:
               -e 'Bearer [A-Za-z0-9_\-]{24,}' \
               -e 'AKIA[0-9A-Z]{16}' \
               -e '"(sk|pk|xoxb)_[A-Za-z0-9]{20,}"' \
-              skills/ template/ README.md CONTRIBUTING.md AGENTS.md MCP.md 2>/dev/null \
+              skills/ template/ README.md CONTRIBUTING.md MCP.md 2>/dev/null \
             | grep -Ev 'Bearer <|Bearer YOUR_' ; then
             echo "::error::Possible hardcoded secret in skill content. Use a placeholder such as <access-token>."
             exit 1

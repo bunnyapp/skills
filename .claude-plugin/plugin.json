@@ -1,7 +1,7 @@
 {
   "name": "bunny-plugin",
   "description": "Bunny for Claude — operate a live Bunny billing account through MCP tools: customers, subscriptions, quotes, invoices, revenue and pricing",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": { "name": "Bunny" },
   "license": "MIT",
   "privacyPolicyUrl": "https://bunny.com/privacy/",

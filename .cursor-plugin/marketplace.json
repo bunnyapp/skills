@@ -11,7 +11,7 @@
       "name": "bunny-plugin",
       "source": "./",
       "description": "Operate a live Bunny billing account from chat: customers, subscriptions, quotes, invoices, revenue and pricing",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "author": { "name": "Bunny" },
       "license": "MIT",
       "homepage": "https://docs.bunny.com/developer",

@@ -4,6 +4,60 @@ This repo ships **agent skills** for the Bunny MCP server — small Markdown fil
 
 We follow the conventions established by [anthropics/skills](https://github.com/anthropics/skills). If a question isn't answered here, check there first; if it still isn't, open an issue.
 
+This file is also the orientation guide for coding agents working on the repo. There is deliberately no `AGENTS.md` or `CLAUDE.md`: the Claude plugin directory refuses agent-instruction files from unverified organisations, and the repository root is the plugin.
+
+## What this repo is
+
+`bunnyapp/skills` is the **Bunny Agent Plugin**: the [Bunny](https://bunny.com) MCP server plus the agent skills that teach an agent to operate a live Bunny billing account through its tools. It is **not** the Bunny API or MCP server source code. The MCP tools themselves are defined in `bunnyapp/api` (`components/**/operations/**/*.tool.yml`). There is no runtime here, only Markdown and JSON manifests, so there is nothing to install and no dev server.
+
+## File layout
+
+**The repository root is the plugin.** It is a valid [Agent Plugin](https://agent-plugins.org) (spec 1.0.0), and the vendor-specific manifests sit alongside it as extra entry points into the same content.
+
+```text
+bunnyapp/skills/                 # ← this directory IS the plugin root
+├── plugin.json                  # Agent Plugins manifest ($schema + name)
+├── mcp.json                     # Agent Plugins MCP config (typed server entries)
+├── skills/
+│   └── <skill-name>/SKILL.md    # One per skill (e.g. skills/bunny-agent-tools/SKILL.md)
+├── assets/                      # Logo and marketplace screenshots
+│
+├── .mcp.json                    # Claude Code's MCP config: same servers as mcp.json, Claude's dialect
+├── .claude-plugin/              # Claude Code plugin + marketplace manifests
+├── .cursor-plugin/              # Cursor plugin + marketplace manifests
+├── .codex-plugin/               # OpenAI Codex plugin manifest
+├── gemini-extension.json        # Gemini CLI extension manifest
+│
+├── README.md                    # Human-facing install guide
+├── CONTRIBUTING.md              # You are here
+├── MCP.md                       # Connecting the Bunny MCP server
+├── LICENSE                      # MIT
+├── template/SKILL.md            # Starter for new skills
+└── .github/
+    ├── CODEOWNERS               # Review routing per skill directory
+    └── workflows/
+        ├── validate.yml         # Runs on every PR
+        └── link-check.yml       # Weekly cron
+```
+
+### Rules the layout has to satisfy
+
+- **Skills live in `skills/<name>/SKILL.md`.** Clients **must not** recurse deeper, so a `SKILL.md` nested any further is invisible.
+- **`plugin.json` is closed.** Its schema sets `additionalProperties: false` and a violation is fatal to the *entire* plugin. The only permitted keys are `$schema`, `name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`, `extensions`. Anything client-specific goes under `extensions`, keyed by reverse-domain namespace, or into that client's own directory.
+- **Every `mcp.json` server entry declares `type`** (`stdio`, `streamable-http`, or `sse`). Plugin-relative paths must start with `./` and resolve inside the plugin root.
+- **`.mcp.json` carries the same servers as `mcp.json`, in Claude Code's dialect.** No `$schema`, and the remote transport is `"type": "http"`, not `streamable-http`. The Claude plugin directory refuses any field Claude Code does not read, so `.mcp.json` must not be a copy of `mcp.json`.
+- **Only Markdown, text, JSON, YAML and PNG/JPEG/GIF/WebP/ICO files.** The Claude plugin directory refuses anything else (TOML, SVG, scripts, package-manager config) from unverified organisations. Logos use `assets/icon.png`.
+- **No agent-instruction files.** No `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md` or `.claude/rules/`, anywhere in the repo. Instructions for Claude ship as skills under `skills/`; guidance for contributors goes in this file.
+
+CI enforces every rule above.
+
+## Working in this repo
+
+- **Adding a skill:** copy `template/SKILL.md` to `skills/<skill-name>/SKILL.md`, follow the rubric below, verify every tool claim against `bunnyapp/api`, and open a PR on `add-skill/<name>`.
+- **Editing an existing skill:** don't. An edit invalidates its dogfood-verified state. File an issue describing the drift and let the codeowner decide whether to re-author and re-verify. A *really* cosmetic change (typo, link fix) can go on a `fix/<short>` branch with a note in the PR body that no re-verification is needed.
+- **Rewriting a description:** take care. The description controls activation. Too vague and the skill doesn't fire when it should; too broad and it fires when it shouldn't.
+- **Merging:** don't merge your own PR. CODEOWNERS routes skill PRs to their owners.
+
 ## Scope: MCP use only
 
 Every skill here is about using the tools the Bunny MCP server exposes — reading data, making changes, giving advice. Guidance for building an integration against Bunny's API, SDKs, React components or webhooks does not belong in this plugin: it lives in the developer documentation at [docs.bunny.com/developer](https://docs.bunny.com/developer), which the `mcp_docs_search` tool can reach.
@@ -67,6 +121,8 @@ Every PR runs:
 - **Skills-format validator** — YAML frontmatter parses, `name` matches directory, `description` ≤ 1024 chars
 - **Markdown lint** — trailing whitespace, code-fence language tags, heading style
 - **JSON manifest parse** — every `*.json` in the repo is parseable
+- **Agent Plugins conformance** — `plugin.json` keys, MCP server types, `.mcp.json` agreeing with `mcp.json`, skill discoverability
+- **Directory file policy** — only the file types the Claude plugin directory accepts; no agent-instruction or package-manager files
 - **Secret scan** — rejects anything looking like a live Bearer / AWS / Stripe token in skill content
 
 Run the same checks locally before pushing:
@@ -87,4 +143,3 @@ npx markdownlint-cli "**/*.md" --disable MD013 MD033 MD041
 
 - [anthropics/skills](https://github.com/anthropics/skills) — canonical SKILL.md template and conventions
 - [Shopify/Shopify-AI-Toolkit](https://github.com/Shopify/Shopify-AI-Toolkit) — multi-skill repo layout + plugin manifests for every agent product
-- [agents.md](https://agents.md/) — repo-root orientation file for coding agents (see `AGENTS.md`)
