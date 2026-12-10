@@ -16,8 +16,8 @@
     "developerName": "Bunny",
     "category": "Productivity",
     "capabilities": ["Read", "Write"],
-    "logo": "./assets/icon.png",
-    "composerIcon": "./assets/icon.png",
+    "logo": "./.claude-plugin/icon.png",
+    "composerIcon": "./.claude-plugin/icon.png",
     "brandColor": "#FF5833",
     "websiteURL": "https://docs.bunny.com/developer",
     "defaultPrompt": [

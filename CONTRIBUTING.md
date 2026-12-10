@@ -20,10 +20,9 @@ bunnyapp/skills/                 # ← this directory IS the plugin root
 ├── mcp.json                     # Agent Plugins MCP config (typed server entries)
 ├── skills/
 │   └── <skill-name>/SKILL.md    # One per skill (e.g. skills/bunny-agent-tools/SKILL.md)
-├── assets/                      # Logo and marketplace screenshots
 │
 ├── .mcp.json                    # Claude Code's MCP config: same servers as mcp.json, Claude's dialect
-├── .claude-plugin/              # Claude Code plugin + marketplace manifests
+├── .claude-plugin/              # Claude Code plugin + marketplace manifests, and the plugin logo
 ├── .cursor-plugin/              # Cursor plugin + marketplace manifests
 ├── .codex-plugin/               # OpenAI Codex plugin manifest
 ├── gemini-extension.json        # Gemini CLI extension manifest
@@ -46,7 +45,7 @@ bunnyapp/skills/                 # ← this directory IS the plugin root
 - **`plugin.json` is closed.** Its schema sets `additionalProperties: false` and a violation is fatal to the *entire* plugin. The only permitted keys are `$schema`, `name`, `version`, `description`, `author`, `homepage`, `repository`, `license`, `keywords`, `extensions`. Anything client-specific goes under `extensions`, keyed by reverse-domain namespace, or into that client's own directory.
 - **Every `mcp.json` server entry declares `type`** (`stdio`, `streamable-http`, or `sse`). Plugin-relative paths must start with `./` and resolve inside the plugin root.
 - **`.mcp.json` carries the same servers as `mcp.json`, in Claude Code's dialect.** No `$schema`, and the remote transport is `"type": "http"`, not `streamable-http`. The Claude plugin directory refuses any field Claude Code does not read, so `.mcp.json` must not be a copy of `mcp.json`.
-- **Only Markdown, text, JSON, YAML and PNG/JPEG/GIF/WebP/ICO files.** The Claude plugin directory refuses anything else (TOML, SVG, scripts, package-manager config) from unverified organisations. Logos use `assets/icon.png`.
+- **Only Markdown, text, JSON, YAML and PNG/JPEG/GIF/WebP/ICO files.** The Claude plugin directory refuses anything else (TOML, SVG, scripts, package-manager config) from unverified organisations. The plugin logo is a single PNG in `.claude-plugin/`, the location the Claude plugin directory expects; don't name image files in any Markdown, script or setting.
 - **No agent-instruction files.** No `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md` or `.claude/rules/`, anywhere in the repo. Instructions for Claude ship as skills under `skills/`; guidance for contributors goes in this file.
 
 CI enforces every rule above.
