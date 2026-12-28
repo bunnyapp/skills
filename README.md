@@ -115,7 +115,7 @@ every skill, many distribution targets. CI validates conformance on every PR.
 
 - **Answers from your data**: customers, subscriptions, invoices and quotes;
   MRR, ARR, churn, retention and AR aging; next-invoice previews; CSV exports
-- **Changes, confirmed first**: add seats, change price, discount, renew,
+- **Changes**: add seats, change price, discount, renew,
   migrate or cancel a subscription through quotes; create customers and
   contacts; build products, plans, price lists and charges
 - **Advice**: briefings and findings on collections, retention, renewals,
@@ -137,8 +137,12 @@ Each lives at `skills/<name>/SKILL.md`.
 
 The plugin reads no credentials from your machine. The MCP server signs you in
 with OAuth, and the token it issues is limited to your own Bunny permissions
-and the account you consented for. Write tools ask for confirmation before
-they change anything. See the [Bunny privacy policy](https://bunny.com/privacy/).
+and the account you consented for.
+
+Write tools change live billing data as soon as they are called; the server does
+not add a confirmation step of its own. The bundled skills instruct the agent to
+confirm with you before a write, and your assistant may also ask you to approve
+tool calls, depending on its settings. See the [Bunny privacy policy](https://bunny.com/privacy/).
 
 ## Building an integration?
 
